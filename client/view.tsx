@@ -944,7 +944,7 @@ function GroupsList({ view, hosts }: { view: PluginSidebarViewProps; hosts: Retu
     [byStatus, ungroupedKeyOf],
   );
   const foldAll = useCallback(() => {
-    setExpandedProjects(allFolded ? new Set(shortLists.keys()) : new Set());
+    setExpandedProjects(new Set());
     // By status also opens the sections that are empty right now, but no project it does not show.
     if (allFolded) reveal(byStatus ? [...STATUS_FOLD_KEYS, ...foldableKeys] : foldKeys);
     else void saveFolds(({ collapsed, ...rest }) =>
@@ -952,7 +952,7 @@ function GroupsList({ view, hosts }: { view: PluginSidebarViewProps; hosts: Retu
         ? null
         : { ...rest, collapsed: foldAllKeys(collapsed, foldableKeys) },
     );
-  }, [allFolded, byStatus, foldKeys, foldableKeys, reveal, saveFolds, shortLists]);
+  }, [allFolded, byStatus, foldKeys, foldableKeys, reveal, saveFolds]);
 
   const onDrop = useCallback(
     (subject: DragSubject, target: DropTarget) => {

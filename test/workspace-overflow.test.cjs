@@ -125,8 +125,6 @@ test("No project uses the chosen count even without any projects, keeping pinned
   press("Collapse all");
   assert.deepEqual(rows(), short);
   press("Expand all");
-  assert.deepEqual(rows().filter((label) => label !== "Show less"), all);
-  press("Show less");
   assert.deepEqual(rows(), short);
   appearance.workspaceLimit = "all";
   act(() => harness.rerender());
@@ -172,6 +170,21 @@ test("By status lets a sub-project show more without expanding its parent's list
   press("Show 2 more");
   assert.deepEqual(rows(), [...parent, "Web1", "Web2", "Web3", "Web4", "Web5", "Web6", "Web7", "Show less"]);
 });
+
+for (const mode of ["project", "status"]) {
+  test(`Expand all opens projects at the chosen count (${mode})`, (t) => {
+    const { rows, press } = mount(t, [...tasks(api, "123456"), ...tasks(web, "1234567")], {
+      mode, projects: [api, web],
+    });
+    const short = rows();
+    press("Show 1 more");
+    assert.ok(rows().includes("Api6"));
+    press("Collapse all");
+    assert.deepEqual(rows(), []);
+    press("Expand all");
+    assert.deepEqual(rows(), short);
+  });
+}
 
 test("a keyboard jump reveals a child beyond the preview and the project can be shortened again", (t) => {
   const workspaces = tasks(api, "1234567");
