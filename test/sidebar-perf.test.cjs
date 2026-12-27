@@ -150,7 +150,7 @@ function createPerfHarness({
         });
       }
       if (doc.id === "decorations") return readySettings("d1", { groups: {}, projects: {}, workspaces: {} });
-      return readySettings("a1", doc.schema.parse({ workspaceLimit: "all", ...appearance }));
+      return readySettings("a1", doc.schema.parse(appearance));
     },
     useHosts: () => [{ serverId: "host-a", label: "Local Mac", status: "online" }],
     useProjects: (query) => useKept(queryItems(projects, query)),

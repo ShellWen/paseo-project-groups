@@ -10,7 +10,7 @@ Cambia a **Por relación** para ver quién inició cada tarea. Por ejemplo, el a
 
 Cambia a **Por estado** para ver primero lo que te necesita. Cada proyecto aparece una vez, bajo el estado de su espacio más urgente. El cambio más reciente va primero. Los proyectos sin espacios que mostrar no aparecen, y aquí no se pueden arrastrar proyectos. La barra lateral se abre en la última vista que usaste en ese dispositivo.
 
-En **Por proyecto** y **Por estado**, cada proyecto muestra al principio los siete primeros espacios, los que siguen pendientes y el que tienes abierto. En **Ajustes → Espacios de trabajo → Espacios de trabajo visibles por defecto en cada proyecto** puedes elegir una cantidad fija o **Mostrar todos**. La cantidad fija incluye el espacio abierto. **Mostrar más** despliega la lista completa de ese proyecto y **Mostrar menos** vuelve a la lista corta.
+En **Por proyecto** y **Por estado**, cada proyecto muestra al principio todos sus espacios de trabajo. En **Ajustes → Espacios de trabajo → Espacios de trabajo visibles por defecto en cada proyecto** puedes elegir una cantidad fija, **Automático** o **Mostrar todos**. Si eliges **Automático**, muestra los siete primeros espacios, los que siguen pendientes y el que tienes abierto. La cantidad fija incluye el espacio abierto. **Mostrar más** despliega la lista completa de ese proyecto y **Mostrar menos** vuelve a la lista corta.
 
 Si no usas **Por relación** o **Por estado**, puedes ocultarlas en ese dispositivo desde **Opciones de vista → Mostrar**. **Por proyecto** siempre está, porque ahí se editan los grupos.
 

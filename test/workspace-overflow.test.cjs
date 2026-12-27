@@ -45,12 +45,20 @@ function mount(t, workspaces, options = {}) {
   };
 }
 
-test("Paseo's default keeps the first seven, unfinished work and the open workspace", (t) => {
+test("a device with no saved limit shows every workspace, including No project", (t) => {
+  const workspaces = [...tasks(api, "123456789"), ...tasks(null, "123456789")];
+  const { rows } = mount(t, workspaces, { appearance: {} });
+  assert.deepEqual(rows(), workspaces.map((item) => item.title));
+});
+
+test("Automatic keeps the first seven, unfinished work and the open workspace", (t) => {
   const workspaces = tasks(api, "123456789abcdef");
   for (const [i, status] of ["running", "waiting", "attention", "needs_input", "failed"].entries()) {
     workspaces[8 + i].indicator = workspaces[8 + i].status = status;
   }
-  const { harness, rows, press } = mount(t, workspaces, { appearance: {}, activeWorkspace: workspaces.at(-1).ref });
+  const { harness, rows, press } = mount(t, workspaces, {
+    appearance: { workspaceLimit: "auto" }, activeWorkspace: workspaces.at(-1).ref,
+  });
   const first = ["Api1", "Api2", "Api3", "Api4", "Api5", "Api6", "Api7"];
   const short = ["Apif", ...first, "Api9", "Apia", "Apib", "Apic", "Apid", "Show 2 more"];
   assert.deepEqual(rows(), short);
@@ -99,7 +107,7 @@ test("No project uses the chosen count even without any projects, keeping pinned
   const workspaces = tasks(null, "0123456789a");
   workspaces[0].pinnedAt = workspaces[0].createdAt;
   workspaces[8].indicator = workspaces[8].status = "needs_input";
-  const appearance = {};
+  const appearance = { workspaceLimit: "auto" };
   const { harness, root, rows, press } = mount(t, workspaces, {
     projects: [], appearance, activeWorkspace: workspaces[10].ref, collapsed: ["u"],
   });

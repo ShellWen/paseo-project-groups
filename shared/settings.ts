@@ -116,7 +116,7 @@ export const appearanceDocument = defineSettings({
     relationColor: z.string().regex(/^#[0-9a-f]{6}$/i).nullable().default(null),
     /** Order of workspaces inside a project. Times sort newest first, like the app. */
     workspaceSort: z.enum(WORKSPACE_SORTS).default("name"),
-    workspaceLimit: z.enum(WORKSPACE_LIMITS).default("auto"),
+    workspaceLimit: z.enum(WORKSPACE_LIMITS).default("all"),
     /** `branch` shows the branch name where the workspace has one. */
     workspaceTitle: z.enum(WORKSPACE_TITLES).default("title"),
     /** Helper workspaces agents create in the background. */

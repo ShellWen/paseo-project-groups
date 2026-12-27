@@ -40,7 +40,7 @@ test("the preview puts a host's tag right after the project's name, as the sideb
 });
 
 test("a reset of the appearance asks first and keeps the language", async (t) => {
-  const { root, press, saves, load } = settingsPage(t, { textSize: 15, relationWidth: 3, workspaceLimit: "all", language: "en" });
+  const { root, press, saves, load } = settingsPage(t, { textSize: 15, relationWidth: 3, workspaceLimit: "auto", language: "en" });
   const { DEFAULT_APPEARANCE } = load("client/look.tsx");
   const ask = () => act(async () => root.findByType("SettingsAction").props.onPress());
   const dialogs = () => root.findAll((node) => node.props.title && node.props.onOpenChange).map((node) => node.props.title);
@@ -76,7 +76,7 @@ test("Workspaces saves a per-project limit and restores it when settings reopen"
     return { select, saves };
   };
   const { select, saves } = open({ language: "en", workspaceSort: "manual" });
-  assert.equal(select.props.value, "auto");
+  assert.equal(select.props.value, "all");
   assert.match(select.props.hint, /first 7/);
   const choose = (row, value) => act(async () => row.props.onValueChange(
     row.props.options.find((option) => option.value === value).value,
@@ -86,5 +86,8 @@ test("Workspaces saves a per-project limit and restores it when settings reopen"
   const reopened = open(saves[0]);
   assert.equal(reopened.select.props.value, "3");
   await choose(reopened.select, "all");
-  assert.equal(open(reopened.saves[0]).select.props.value, "all");
+  const all = open(reopened.saves[0]);
+  assert.equal(all.select.props.value, "all");
+  await choose(all.select, "auto");
+  assert.equal(open(all.saves[0]).select.props.value, "auto");
 });
