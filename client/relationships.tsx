@@ -113,7 +113,9 @@ function useHighlightedRelatedKey(
   related: readonly AgentRef[],
   activeRootKey: string | undefined,
 ): string | null {
+  const clipped = useContext(ClippedRows);
   return useHighlight(sidebar, (families) => {
+    if (clipped) return null;
     const matched = related.filter((item) => isInFamilies(families, item.key));
     return (matched.find((item) => item.key === activeRootKey) ?? matched[0])?.key ?? null;
   });
