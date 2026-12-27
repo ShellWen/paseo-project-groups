@@ -643,7 +643,8 @@ function GroupsList({ view, hosts }: { view: PluginSidebarViewProps; hosts: Retu
       for (const { key, items } of allWorkspaces) {
         const rows = items.filter((item) => workspaceProjects.has(item.key) && !pinnedKeys.has(item.key));
         listed.set(key, rows);
-        if (key === NO_PROJECT_KEY || rows.length <= limit) continue;
+        // By status places workspaces without a project directly in their own status sections.
+        if (rows.length <= limit || (byStatus && key === NO_PROJECT_KEY)) continue;
         const preview = automatic && unfinished.size
           ? rows.filter((row, index) => index < limit || unfinished.has(row.key))
           : rows.slice(0, limit);
@@ -651,7 +652,7 @@ function GroupsList({ view, hosts }: { view: PluginSidebarViewProps; hosts: Retu
       }
     }
     return { listed, shortLists };
-  }, [allWorkspaces, automatic, byRelation, look.workspaceLimit, pinnedKeys, unfinished, workspaceProjects]);
+  }, [allWorkspaces, automatic, byRelation, byStatus, look.workspaceLimit, pinnedKeys, unfinished, workspaceProjects]);
   const previews = useMemo(() => {
     const active = view.active.workspace;
     if (!active || pinnedKeys.has(active.key)) return shortLists;
@@ -918,7 +919,8 @@ function GroupsList({ view, hosts }: { view: PluginSidebarViewProps; hosts: Retu
     ],
     [listedProjects, order, sectionFoldKeys, subProjectsOf, tabFoldKeys],
   );
-  const allFolded = foldableKeys.every((key) => collapsed.has(key));
+  const allFolded = foldableKeys.every((key) => collapsed.has(key)) &&
+    !(previews.has(NO_PROJECT_KEY) && expandedProjects.has(NO_PROJECT_KEY));
   const toggleGroup = useCallback((id: string) => toggle(`g:${id}`), [toggle]);
   const toggleProject = useCallback((key: string) => toggle(`p:${key}`), [toggle]);
 
@@ -1653,6 +1655,20 @@ function GroupsList({ view, hosts }: { view: PluginSidebarViewProps; hosts: Retu
         ? drag.subject.id
         : null;
 
+  const renderOverflow: ComponentProps<typeof ProjectBlock>["renderOverflow"] = (project, indent, count, expanded, rows) => (
+    <WorkspaceOverflow
+      key={look.workspaceLimit}
+      project={project}
+      count={count}
+      expanded={expanded}
+      onChange={showMore}
+      sidebar={sidebar}
+      indent={indent}
+    >
+      {rows}
+    </WorkspaceOverflow>
+  );
+
   const projectBlock = (reference: ProjectRef, groupId: string | null, nested = false): ReactNode => {
     const children = nested
       ? []
@@ -1678,19 +1694,7 @@ function GroupsList({ view, hosts }: { view: PluginSidebarViewProps; hosts: Retu
             onRename={renameProject}
             onCancelRename={cancelProjectRename}
             renderWorkspace={renderWorkspace}
-            renderOverflow={(indent, count, expanded, rows) => (
-              <WorkspaceOverflow
-                key={look.workspaceLimit}
-                project={reference.key}
-                count={count}
-                expanded={expanded}
-                onChange={showMore}
-                sidebar={sidebar}
-                indent={indent}
-              >
-                {rows}
-              </WorkspaceOverflow>
-            )}
+            renderOverflow={renderOverflow}
             // Inside a host's own Ungrouped section the header already names the host.
             hostLabel={multiHost && look.showHostTags && (byStatus || groupId !== null) ? hostLabel(reference.hostId) : null}
           >
@@ -1863,7 +1867,7 @@ function GroupsList({ view, hosts }: { view: PluginSidebarViewProps; hosts: Retu
                   {listedProjects.has(NO_PROJECT_KEY) ? (
                     <>
                       <View style={{ height: look.groupGap }} />
-                      <NoProjectSection view={view} renderWorkspace={renderWorkspace} />
+                      <NoProjectSection view={view} renderWorkspace={renderWorkspace} renderOverflow={renderOverflow} />
                     </>
                   ) : null}
                 </>}

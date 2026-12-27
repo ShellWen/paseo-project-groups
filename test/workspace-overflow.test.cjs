@@ -9,10 +9,10 @@ const [api, web] = ["Api", "Web"].map((displayName) => ({
 
 function tasks(project, numbers) {
   return [...numbers].map((number) => {
-    const name = `${project.displayName}${number}`;
+    const name = `${project?.displayName ?? "Loose"}${number}`;
     return {
       ref: ref("workspace", "host-a", name), hostId: "host-a", id: name, name, title: name,
-      project: project.ref, projectDisplayName: project.displayName, status: "done", indicator: "done",
+      project: project?.ref ?? null, projectDisplayName: project?.displayName ?? null, status: "done", indicator: "done",
       background: false, pinnedAt: null, labels: [], createdAt: "2026-01-01T10:00:00Z", lastPromptAt: null,
     };
   });
@@ -93,6 +93,66 @@ test("the active workspace takes the fifth slot only while the sorted list is sh
   assert.deepEqual(rows(), ["Api1", "Api2", "Api3", "Api4", "Api5", "Show less", "Api6", "Api7"]);
   press("Show less");
   assert.deepEqual(rows(), short);
+});
+
+test("No project uses the chosen count even without any projects, keeping pinned and active rows visible", (t) => {
+  const workspaces = tasks(null, "0123456789a");
+  workspaces[0].pinnedAt = workspaces[0].createdAt;
+  workspaces[8].indicator = workspaces[8].status = "needs_input";
+  const appearance = {};
+  const { harness, root, rows, press } = mount(t, workspaces, {
+    projects: [], appearance, activeWorkspace: workspaces[10].ref, collapsed: ["u"],
+  });
+  const all = workspaces.map((workspace) => workspace.title);
+  assert.deepEqual(rows(), ["Loose0", "Loosea", ...all.slice(1, 9), "Show 1 more"]);
+  appearance.workspaceLimit = "2";
+  act(() => harness.rerender());
+  const short = ["Loose0", "Loose1", "Loosea", "Show 8 more"];
+  const badge = () => root.findAllByProps({ accessibilityRole: "text", accessibilityLabel: "Needs input" }).length;
+  assert.deepEqual(rows(), short);
+  assert.ok(badge() > 0);
+  press("Show 8 more");
+  assert.deepEqual(rows(), [...all.slice(0, 3), "Show less", ...all.slice(3)]);
+  assert.equal(badge(), 0);
+  press("Collapse all");
+  assert.deepEqual(rows(), short);
+  press("Expand all");
+  assert.deepEqual(rows().filter((label) => label !== "Show less"), all);
+  press("Show less");
+  assert.deepEqual(rows(), short);
+  appearance.workspaceLimit = "all";
+  act(() => harness.rerender());
+  assert.deepEqual(rows(), all);
+});
+
+test("a line into No project follows the toggle, keyboard jump and flat By status rows", (t) => {
+  const workspaces = [...tasks(api, "1"), ...tasks(null, "12")];
+  const agents = [workspaces[0], workspaces[2]].map(({ ref: workspace, title }) => ({
+    ref: ref("agent", "host-a", title), workspace, title, background: false, status: "idle",
+  }));
+  agents[1].parentAgent = agents[0].ref;
+  const { harness, root, rows, press } = mount(t, workspaces, {
+    appearance: { workspaceLimit: "1" }, agents, syncRect: true,
+    rowTop(element) {
+      const row = element.props.children?.props;
+      if (row?.accessibilityLabel?.startsWith("Show ")) return 150;
+      return { Api1: 10, Loose2: 180 }[row?.reference?.id] ?? 0;
+    },
+  });
+  const end = () => root.find((node) => node.props.rail?.parentKey === agents[0].ref.key).props.rail.children[0].y;
+  assert.deepEqual(rows(), ["Api1", "Loose1", "Show 1 more"]);
+  assert.equal(end(), 164);
+  act(() => assert.equal(harness.fireKeyOnAgent(agents[0].ref.key, "]"), true));
+  assert.deepEqual(harness.openedAgents, [agents[1].ref]);
+  assert.deepEqual(rows(), ["Api1", "Loose1", "Show less", "Loose2"]);
+  assert.equal(end(), 194);
+  press("Show less");
+  assert.equal(end(), 164);
+  press("By status");
+  assert.deepEqual(rows(), ["Api1", "Loose1", "Loose2"]);
+  assert.equal(end(), 194);
+  press("By relation");
+  assert.deepEqual(rows(), ["Api1", "Loose2"]);
 });
 
 test("By status lets a sub-project show more without expanding its parent's list", (t) => {
