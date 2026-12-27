@@ -63,7 +63,7 @@ test("Automatic keeps the first seven, unfinished work and the open workspace", 
   const short = ["Apif", ...first, "Api9", "Apia", "Apib", "Apic", "Apid", "Show 2 more"];
   assert.deepEqual(rows(), short);
   press("Show 2 more");
-  assert.deepEqual(rows().filter((name) => name !== "Show less"), workspaces.map((item) => item.title));
+  assert.deepEqual(rows(), [...workspaces.map((item) => item.title), "Show less"]);
   press("Show less");
   assert.deepEqual(rows(), short);
   for (const index of [7, 13]) workspaces[index].indicator = workspaces[index].status = "running";
@@ -98,7 +98,7 @@ test("the active workspace takes the fifth slot only while the sorted list is sh
   const short = ["Api1", "Api2", "Api3", "Api4", "Api7", "Show 2 more"];
   assert.deepEqual(rows(), short);
   press("Show 2 more");
-  assert.deepEqual(rows(), ["Api1", "Api2", "Api3", "Api4", "Api5", "Show less", "Api6", "Api7"]);
+  assert.deepEqual(rows(), ["Api1", "Api2", "Api3", "Api4", "Api5", "Api6", "Api7", "Show less"]);
   press("Show less");
   assert.deepEqual(rows(), short);
 });
@@ -120,7 +120,7 @@ test("No project uses the chosen count even without any projects, keeping pinned
   assert.deepEqual(rows(), short);
   assert.ok(badge() > 0);
   press("Show 8 more");
-  assert.deepEqual(rows(), [...all.slice(0, 3), "Show less", ...all.slice(3)]);
+  assert.deepEqual(rows(), [...all, "Show less"]);
   assert.equal(badge(), 0);
   press("Collapse all");
   assert.deepEqual(rows(), short);
@@ -152,7 +152,7 @@ test("a line into No project follows the toggle, keyboard jump and flat By statu
   assert.equal(end(), 164);
   act(() => assert.equal(harness.fireKeyOnAgent(agents[0].ref.key, "]"), true));
   assert.deepEqual(harness.openedAgents, [agents[1].ref]);
-  assert.deepEqual(rows(), ["Api1", "Loose1", "Show less", "Loose2"]);
+  assert.deepEqual(rows(), ["Api1", "Loose1", "Loose2", "Show less"]);
   assert.equal(end(), 194);
   press("Show less");
   assert.equal(end(), 164);
@@ -170,7 +170,7 @@ test("By status lets a sub-project show more without expanding its parent's list
   const parent = ["Api1", "Api2", "Api3", "Api4", "Api5", "Show 1 more"];
   assert.deepEqual(rows(), [...parent, "Web1", "Web2", "Web3", "Web4", "Web5", "Show 2 more"]);
   press("Show 2 more");
-  assert.deepEqual(rows(), [...parent, "Web1", "Web2", "Web3", "Web4", "Web5", "Show less", "Web6", "Web7"]);
+  assert.deepEqual(rows(), [...parent, "Web1", "Web2", "Web3", "Web4", "Web5", "Web6", "Web7", "Show less"]);
 });
 
 test("a keyboard jump reveals a child beyond the preview and the project can be shortened again", (t) => {

@@ -64,6 +64,26 @@ export function WorkspaceOverflow({ project, count, expanded, onChange, sidebar,
 
   return (
     <>
+      {(expanded || motion) && (
+        <Animated.View
+          pointerEvents={expanded ? "auto" : "none"}
+          accessibilityElementsHidden={!expanded}
+          importantForAccessibility={expanded ? "auto" : "no-hide-descendants"}
+          aria-hidden={!expanded}
+          style={!motion || reduced ? undefined : {
+            overflow: "hidden", opacity: progress,
+            height: progress.interpolate({ inputRange: [0, 1], outputRange: [0, height] }),
+          }}
+        >
+          <View
+            ref={(node) => { if (node && "inert" in node) node.inert = !expanded; }}
+            style={{ flexShrink: 0 }}
+            onLayout={(event) => setHeight(event.nativeEvent.layout.height)}
+          >
+            <ClippedRows.Provider value={!expanded}>{children()}</ClippedRows.Provider>
+          </View>
+        </Animated.View>
+      )}
       <FoldAnchor foldKey={`more:${project}`} sidebar={sidebar}>
         {({ highlighted, onHover }) => (
           <Pressable
@@ -85,26 +105,6 @@ export function WorkspaceOverflow({ project, count, expanded, onChange, sidebar,
           </Pressable>
         )}
       </FoldAnchor>
-      {(expanded || motion) && (
-        <Animated.View
-          pointerEvents={expanded ? "auto" : "none"}
-          accessibilityElementsHidden={!expanded}
-          importantForAccessibility={expanded ? "auto" : "no-hide-descendants"}
-          aria-hidden={!expanded}
-          style={!motion || reduced ? undefined : {
-            overflow: "hidden", opacity: progress,
-            height: progress.interpolate({ inputRange: [0, 1], outputRange: [0, height] }),
-          }}
-        >
-          <View
-            ref={(node) => { if (node && "inert" in node) node.inert = !expanded; }}
-            style={{ flexShrink: 0 }}
-            onLayout={(event) => setHeight(event.nativeEvent.layout.height)}
-          >
-            <ClippedRows.Provider value={!expanded}>{children()}</ClippedRows.Provider>
-          </View>
-        </Animated.View>
-      )}
     </>
   );
 }
