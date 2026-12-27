@@ -8,7 +8,9 @@ A colored line means the parent and child agents work in **different workspaces*
 
 Switch to **By relation** to see the chain of agents that started each task. For example, a checkout agent can send a layout check to one agent and payment tests to another. The tree shows both under the checkout agent, even across projects. Switch back to **By project** to see your groups.
 
-Switch to **By status** to see what needs you first. Each project shows once, with all its workspaces, under its most urgent one: Needs input, Failed, Ready to review, Working, Waiting or Done. The latest change comes first. Projects without a workspace to show are left out, and projects cannot be dragged here. The sidebar reopens in the view you used last on that device.
+Switch to **By status** to see what needs you first. Each project shows once under its most urgent workspace’s status: Needs input, Failed, Ready to review, Working, Waiting or Done. The latest change comes first. Projects without a workspace to show are left out, and projects cannot be dragged here. The sidebar reopens in the view you used last on that device.
+
+In **By project** and **By status**, each project initially shows its first seven workspaces plus any unfinished ones and the open one. Choose a fixed count or **Show all** in **Settings → Workspaces → Workspaces shown by default per project**. A fixed count includes the open workspace. **Show more** expands that project's full list, and **Show less** restores the shorter list.
 
 To hide **By relation** or **By status** on a device, turn it off under **Display → Show**. **By project** always stays, because groups are edited there.
 

@@ -63,6 +63,8 @@ export const INDENTS = ["narrow", "normal", "wide"] as const;
 export const GROUP_SPACINGS = ["none", "small", "medium", "large", "xlarge"] as const;
 export const LANGUAGES = ["auto", "en", "es", "ko", "zh-CN"] as const;
 export const WORKSPACE_SORTS = ["name", "created", "lastPrompt", "manual"] as const;
+export const PASEO_WORKSPACE_LIMIT = 7;
+export const WORKSPACE_LIMITS = ["auto", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "15", "20", "30", "50", "all"] as const;
 export const WORKSPACE_TITLES = ["title", "branch"] as const;
 export const ROW_TRAILINGS = ["diff", "timestamp", "none"] as const;
 export const RELATION_WIDTHS = [1, 2, 3] as const;
@@ -114,6 +116,7 @@ export const appearanceDocument = defineSettings({
     relationColor: z.string().regex(/^#[0-9a-f]{6}$/i).nullable().default(null),
     /** Order of workspaces inside a project. Times sort newest first, like the app. */
     workspaceSort: z.enum(WORKSPACE_SORTS).default("name"),
+    workspaceLimit: z.enum(WORKSPACE_LIMITS).default("auto"),
     /** `branch` shows the branch name where the workspace has one. */
     workspaceTitle: z.enum(WORKSPACE_TITLES).default("title"),
     /** Helper workspaces agents create in the background. */

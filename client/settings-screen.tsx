@@ -15,10 +15,12 @@ import {
   GROUP_SPACINGS,
   INDENTS,
   LANGUAGES,
+  PASEO_WORKSPACE_LIMIT,
   RELATION_WIDTHS,
   ROW_TRAILINGS,
   RUNNING_INDICATORS,
   TEXT_SIZES,
+  WORKSPACE_LIMITS,
   WORKSPACE_SORTS,
   WORKSPACE_TITLES,
   type AppearanceValues,
@@ -600,6 +602,17 @@ export function AppearanceSettings({ theme, layout }: PluginSurfaceProps) {
                     value={values.workspaceSort}
                     options={WORKSPACE_SORTS.map((sort) => ({ value: sort, label: t(`settings.workspaceSorts.${sort}`) }))}
                     onValueChange={(workspaceSort) => update({ workspaceSort })}
+                  />
+                  <SettingsSelect
+                    label={t("settings.workspaceLimit")}
+                    hint={t("settings.workspaceLimitHint", { count: PASEO_WORKSPACE_LIMIT })}
+                    value={values.workspaceLimit}
+                    options={WORKSPACE_LIMITS.map((value) => ({
+                      value,
+                      label: value === "auto" ? t("settings.workspaceLimitAuto")
+                        : value === "all" ? t("settings.workspaceLimitAll") : value,
+                    }))}
+                    onValueChange={(workspaceLimit) => update({ workspaceLimit })}
                   />
                   <SettingsSwitch
                     label={t("settings.pinnedSection")}
