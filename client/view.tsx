@@ -1012,7 +1012,7 @@ function GroupsList({ view, hosts }: { view: PluginSidebarViewProps; hosts: Retu
       if (target.kind !== "group-before" && target.kind !== "group-after") return;
       void saveGroups((current) => moveGroup(current, subject.id, target));
     },
-    [appearanceSaver, listed, saveOrderDocument, savePlacement, workspaceProjectOf],
+    [appearanceSaver, listed, saveGroups, saveOrderDocument, savePlacement, t, toast, workspaceProjectOf],
   );
 
   const viewportRef = useRef<View>(null);
