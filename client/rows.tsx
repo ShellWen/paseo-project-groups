@@ -1647,12 +1647,22 @@ const ProjectHeading = memo(function ProjectHeading({
 type RenderWorkspace = (workspace: WorkspaceRef, indent: number, rowIndex?: number, drag?: WorkspaceDrag) => ReactNode;
 type RenderOverflow = (projectKey: string, indent: number, count: number, expanded: boolean, rows: () => ReactNode) => ReactNode;
 
+// A status change can rebuild every project's list. Only a change of order or membership affects dragging.
+function useSteadyWorkspaces(rows: readonly WorkspaceRef[]) {
+  const kept = useRef(rows);
+  const previous = kept.current;
+  if (rows !== previous && (rows.length !== previous.length || rows.some((row, i) => row.key !== previous[i].key))) {
+    kept.current = rows;
+  }
+  return kept.current;
+}
+
 function useWorkspaceList(projectKey: string, look: Look) {
   const { listed, previews, expandedProjects } = useContext(WorkspaceOrders);
   const workspaces = listed.get(projectKey) ?? NO_WORKSPACES;
   const preview = previews.get(projectKey);
   const expanded = expandedProjects.has(projectKey);
-  const shown = preview && !expanded ? preview : workspaces;
+  const shown = useSteadyWorkspaces(preview && !expanded ? preview : workspaces);
   const drag = useMemo(() => ({ projectKey, shown: shown.map((item) => item.key) }), [projectKey, shown]);
   const hidden = preview && !expanded && look.workspaceLimit !== "auto" && look.showFoldedStatus
     ? (item: PluginWorkspaceSnapshot) =>
@@ -1661,17 +1671,17 @@ function useWorkspaceList(projectKey: string, look: Look) {
 
   function renderRows(indent: number, renderWorkspace: RenderWorkspace, renderOverflow: RenderOverflow) {
     const row = (workspace: WorkspaceRef, index: number) => renderWorkspace(workspace, indent, index, drag);
-    if (!preview) return workspaces.map(row);
+    if (!preview) return shown.map(row);
     const overflowRows = () => {
-      if (expanded) return workspaces.slice(preview.length).map((workspace, i) => row(workspace, i + preview.length));
+      if (expanded) return shown.slice(preview.length).map((workspace, i) => row(workspace, i + preview.length));
       // The open workspace and unfinished work can come from anywhere in the sorted list.
-      const visible = new Set(preview.map((workspace) => workspace.key));
+      const visible = new Set(drag.shown);
       return workspaces.filter((workspace) => !visible.has(workspace.key))
         .map((workspace) => renderWorkspace(workspace, indent));
     };
     return (
       <>
-        {(expanded ? workspaces.slice(0, preview.length) : preview).map(row)}
+        {(expanded ? shown.slice(0, preview.length) : shown).map(row)}
         {renderOverflow(projectKey, indent, workspaces.length - preview.length, expanded, overflowRows)}
       </>
     );
