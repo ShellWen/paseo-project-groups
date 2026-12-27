@@ -20,7 +20,7 @@ import {
   ROW_TRAILINGS,
   RUNNING_INDICATORS,
   TEXT_SIZES,
-  WORKSPACE_LIMITS,
+  WORKSPACE_LIMIT_CHOICES,
   WORKSPACE_SORTS,
   WORKSPACE_TITLES,
   type AppearanceValues,
@@ -439,6 +439,9 @@ export function AppearanceSettings({ theme, layout }: PluginSurfaceProps) {
   }
 
   const values = pending ?? settings.values;
+  const workspaceLimits = WORKSPACE_LIMIT_CHOICES.some((choice) => choice === values.workspaceLimit)
+    ? WORKSPACE_LIMIT_CHOICES
+    : [values.workspaceLimit, ...WORKSPACE_LIMIT_CHOICES];
   const update = (patch: Partial<AppearanceValues>) => {
     const next = { ...values, ...patch };
     setPending(next);
@@ -607,7 +610,7 @@ export function AppearanceSettings({ theme, layout }: PluginSurfaceProps) {
                     label={t("settings.workspaceLimit")}
                     hint={t("settings.workspaceLimitHint", { count: PASEO_WORKSPACE_LIMIT })}
                     value={values.workspaceLimit}
-                    options={WORKSPACE_LIMITS.map((value) => ({
+                    options={workspaceLimits.map((value) => ({
                       value,
                       label: value === "auto" ? t("settings.workspaceLimitAuto")
                         : value === "all" ? t("settings.workspaceLimitAll") : value,

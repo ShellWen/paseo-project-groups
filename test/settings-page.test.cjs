@@ -78,6 +78,13 @@ test("Workspaces saves a per-project limit and restores it when settings reopen"
   const { select, saves } = open({ language: "en", workspaceSort: "manual" });
   assert.equal(select.props.value, "all");
   assert.match(select.props.hint, /first 7/);
+  const choices = (row) => Array.from(row.props.options, (option) => option.value);
+  const offered = ["auto", "3", "5", "7", "10", "20", "all"];
+  assert.deepEqual(choices(select), offered);
+  const legacy = open({ language: "en", workspaceLimit: "4" });
+  assert.equal(legacy.select.props.value, "4");
+  assert.deepEqual(choices(legacy.select), ["4", ...offered]);
+
   const choose = (row, value) => act(async () => row.props.onValueChange(
     row.props.options.find((option) => option.value === value).value,
   ));

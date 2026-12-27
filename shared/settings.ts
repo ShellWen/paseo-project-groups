@@ -64,7 +64,9 @@ export const GROUP_SPACINGS = ["none", "small", "medium", "large", "xlarge"] as 
 export const LANGUAGES = ["auto", "en", "es", "ko", "zh-CN"] as const;
 export const WORKSPACE_SORTS = ["name", "created", "lastPrompt", "manual"] as const;
 export const PASEO_WORKSPACE_LIMIT = 7;
-export const WORKSPACE_LIMITS = ["auto", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "15", "20", "30", "50", "all"] as const;
+export const WORKSPACE_LIMIT_CHOICES = ["auto", "3", "5", "7", "10", "20", "all"] as const;
+// Keep counts saved by earlier builds readable without offering them on every device.
+const WORKSPACE_LIMITS = [...WORKSPACE_LIMIT_CHOICES, "1", "2", "4", "6", "8", "9", "15", "30", "50"] as const;
 export const WORKSPACE_TITLES = ["title", "branch"] as const;
 export const ROW_TRAILINGS = ["diff", "timestamp", "none"] as const;
 export const RELATION_WIDTHS = [1, 2, 3] as const;
